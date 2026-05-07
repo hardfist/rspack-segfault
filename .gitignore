@@ -1,0 +1,5 @@
+node_modules/
+dist/
+gen-ts/
+package-lock.json
+*.log

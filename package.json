@@ -1,0 +1,18 @@
+{
+  "name": "rspack-segfault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal reproduction for web-infra-dev/rspack#13925 — native binding segfault on Windows ARM64 (regression 2.0.0 -> 2.0.1).",
+  "scripts": {
+    "repro:require": "node repro-require.js",
+    "repro:gen": "node gen-ts-entries.js",
+    "repro:minify": "node gen-ts-entries.js && rspack build"
+  },
+  "dependencies": {
+    "@rspack/binding-win32-arm64-msvc": "2.0.1",
+    "@rspack/cli": "2.0.1",
+    "@rspack/core": "2.0.1",
+    "ts-loader": "^9.5.7",
+    "typescript": "^6.0.3"
+  }
+}
