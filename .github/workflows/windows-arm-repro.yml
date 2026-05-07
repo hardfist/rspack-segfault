@@ -1,0 +1,55 @@
+name: Windows ARM repro
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/windows-arm-repro
+
+jobs:
+  repro:
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Environment
+        shell: pwsh
+        run: |
+          node -p "process.platform + ' ' + process.arch + ' ' + process.version"
+          npm -v
+          Get-ComputerInfo -Property OsName,OsArchitecture,WindowsVersion,WindowsBuildLabEx
+
+      - name: Install
+        shell: pwsh
+        run: npm install
+
+      - name: Reproduce crashes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+
+          Write-Host "## Repro 1: require() teardown"
+          node repro-require.js
+          $requireExit = $LASTEXITCODE
+          Write-Host "require exit code: $requireExit"
+
+          Write-Host "## Repro 2: SwcJsMinimizerRspackPlugin"
+          node gen-ts-entries.js
+          node node_modules/@rspack/cli/bin/rspack build
+          $buildExit = $LASTEXITCODE
+          Write-Host "build exit code: $buildExit"
+
+          if ($requireExit -eq -1073741819 -or $requireExit -eq 3221225477 -or $requireExit -eq 139 -or
+              $buildExit -eq -1073741819 -or $buildExit -eq 3221225477 -or $buildExit -eq 139) {
+            Write-Host "Observed STATUS_ACCESS_VIOLATION / segfault exit code."
+            exit 0
+          }
+
+          Write-Error "Did not observe the expected access violation exit code."
+          exit 1
